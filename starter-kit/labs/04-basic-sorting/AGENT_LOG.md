@@ -1,53 +1,70 @@
 # Agent Evidence Log — Lab 4: Basic Sorting Algorithm (`DSA-WB-04`)
 
-## 1. Plan (Before Build)
+## 1. Plan (Reconciled Before Build)
 
-### Existing Files (empty templates):
-- src/BasicSorts.java — 0 lines, all sorting methods + Student class to create
-- src/test/LabTestRunner.java — 0 lines, test runner to create
+### Exact Signatures & Counter Exposure (`BasicSorts.java`)
+- **Data type:** `public static class Student { public final String name; public final int grade; }`
+- **Metrics tracking:** Maintain static counters `private static long comparisons = 0;` and `private static long writes = 0;` exposed via `public static long getComparisons()` and `public static long getWrites()`.
+  - **Reset rule:** Both counters reset to `0` at the start of every sort method call (never accumulated across calls).
+- **Required methods (all in-place, `void` return, no `Arrays.sort` / `Collections.sort`):**
+  1. `public static void bubbleSort(int[] arr)`
+  2. `public static void selectionSort(int[] arr)`
+  3. `public static void insertionSort(int[] arr)`
+  4. `public static void insertionSortByGrade(Student[] students)`
+  5. `public static void insertionSortByName(Student[] students)`
 
-### Expected Behavior
-- Implement `bubbleSort` , `selectionSort`, and `insertionSort` on `int[]` in ascending order without library sort methods
-- Sort `Student` (`String name`, `int grade`) in ascending order by `grade` and alphabetically by `name`, using insertion sort logic to preserve original input order on tied grades
+### Counter Definitions (Unambiguous Units)
+- `comparisons`: Increments by `1` each time two elements/keys are compared for ordering (`arr[j] > arr[j + 1]`, `arr[j] < arr[minIndex]`, `arr[j] > key`, `students[j].grade > key.grade`, `students[j].name.compareTo(key.name) > 0`).
+  - Loop-bound checks (`j >= 0`, `j < limit`) are not counted; if `j >= 0` is false and short-circuits `&&`, `0` comparisons are added for that check.
 
-### Student Class (from workbook):
-class Student {
-    String name;
-    int grade;
-}
+- `writes` (array slot assignments): Increments by `1` each time a value/reference is written into an array index (`arr[k] = ...` or `students[k] = ...`). Temporary variable assignments (`int temp = ...`, `Student key = ...`) are not counted.
+  - A standard 3-line swap (`temp = a[x]; a[x] = a[y]; a[y] = temp;`) = `2` writes.
+  - In `selectionSort`, skip the swap when `minIndex == i` (`0` writes when already in place).
+  - In `insertionSort` / `Student` insertion sorts, each shift (`a[j + 1] = a[j]`) = `1` write, and final placement (`a[j + 1] = key`) = **`1` write** (skipped if `j + 1 == i`, i.e., `0` shifts occurred, so already-sorted input yields `0` writes).
 
-### Pseudocode (To be Written In Code):
-
-  - `bubbleSort`: outer passes, inner adjacent comparisons; swap if out of order (early exit if no swaps in a pass).
-  - `selectionSort`: find min index in unsorted suffix; swap once per pass if needed.
-  - `insertionSort`: shift elements right while `key` belongs earlier; insert `key`.
-  - `Student` sorts: apply basic comparison-based sort logic comparing `grade` (ascending) or `name` (alphabetical), keeping relative order on equal `grade` values in insertion sort
-  - Counters: `comparisons` increments on each element/key comparison; `writes` increments on each array element assignment/swap write.
-
-### Counter Definitions
-- Comparisons (comparisons): Increments by 1 each time two array/list elements (or keys) are compared (e.g., arr[j] > arr[j + 1], arr[j] < arr[minIndex], arr[j] > key).
-
-- Writes / Swaps (writes or swaps): State clearly whether to count individual array writes (e.g., 3 writes per swap, 1 write per shift/insert) or logical swaps, and apply consistently across runs.
-
+### Loop Bounds, Invariants & Student Sorting Rules
+- `bubbleSort(int[] arr)` (optimized early-exit):
+  - Bounds: Outer pass `p` from `0` to `n - 2`; reset `swapped = false` per pass; inner `j` from `0` to `n - 2 - p`; if `arr[j] > arr[j + 1]`, swap (`2` writes) and set `swapped = true`; break outer loop if `!swapped`.
+  - Invariant: After pass `p`, suffix `n - 1 - p .. n - 1` holds the `p + 1` largest elements in final sorted order.
+- `selectionSort(int[] arr)`:
+  - Bounds: Outer `i` from `0` to `n - 2`; `minIndex = i`; inner `j` from `i + 1` to `n - 1`; if `arr[j] < arr[minIndex]`, set `minIndex = j`; after inner loop, if `minIndex != i`, swap `arr[i]` and `arr[minIndex]` (`2` writes).
+  - Invariant: Before iteration `i`, prefix `0 .. i - 1` is sorted and holds the `i` globally smallest elements. (Unstable.)
+- `insertionSort(int[] arr)`:
+  - Bounds: Outer `i` from `1` to `n - 1`; `key = arr[i]`, `j = i - 1`; while `j >= 0` and `arr[j] > key`, shift `arr[j + 1] = arr[j]` (`1` write) and decrement `j`; if `j + 1 != i`, set `arr[j + 1] = key` (`1` write).
+  - Invariant: Before iteration `i`, prefix `0 .. i - 1` is sorted and preserves original relative order of equal keys because comparison is strict (`>`).
+- `insertionSortByGrade(Student[] students)`:
+  - Sorts ascending by `grade` using insertion sort with strict `students[j].grade > key.grade` so equal grades preserve original input order (stable). Updates `comparisons` and `writes` under the same rules.
+- `insertionSortByName(Student[] students)`:
+  - Separate operation sorting ascending by `name` using lexicographic Unicode order (`students[j].name.compareTo(key.name) > 0`), preserving original relative order on equal names (stable). Updates `comparisons` and `writes` under the same rules.
   
 ### Edge Cases and Their Expected Behavior:
-- Empty Input(`[]`): Returns immediately without throwing IndexOutOfBoundsException; 0 comparisons and 0 writes/swaps.
-- Single element (`[x]`): Remains unchanged; 0 comparisons and 0 writes/swaps.
-- Already sorted: Order preserved; Bubble Sort (optimized) exits after 1 pass (n - 1 comparisons, 0 swaps); Insertion Sort performs n - 1 comparisons and 0 shifts.
-- Reverse Sorted: Sorted ascending; triggers worst-case comparisons and writes/swaps for all three algorithms. 
-- Duplicates: All equal values remain intact in sorted order without infinite loops. 
-- Stable Ties (Student): Two Student objects with equal grade keep their original relative order after insertionSort.
-- Null Input (If applicable): Throws IllegalArgumentException or handles per BasicSorts.java contract.
+- Null handling:
+  - If `arr == null` or `students == null`, throw `IllegalArgumentException` immediately (counters remain `0`).
+  - In `Student` sorts, if any element `students[k] == null` or `students[k].name == null` (in `insertionSortByName`), throw `IllegalArgumentException` before mutating the array.
+- Boundary & edge cases:
+  - Empty (`n = 0`) & single element (`n = 1`): No-op; `0` comparisons, `0` writes.
+  - Two elements (`[2, 1]` vs `[1, 2]`): Verifies loop bounds without out-of-bounds reads.
+  - Already sorted (`[1, 2, 3, 4, 5]`):
+    - `bubbleSort`: `4` comparisons, `0` writes.
+    - `selectionSort`: `10` comparisons, `0` writes.
+    - `insertionSort`: `4` comparisons, `0` writes.
+  - Reverse sorted (`[3, 2, 1]`):
+    - `bubbleSort`: `3` comparisons, `6` writes (`3` swaps).
+    - `selectionSort`: `3` comparisons, `2` writes (`1` swap).
+    - `insertionSort`: `3` comparisons, `5` writes (`3` shifts + `2` placements).
+  - Duplicates & negative/zero values (`[0, -1, 3, -2]`, `[2, 1, 2, 1]`, `[5, 5, 5]`): Confirms signed comparisons and `0` writes on all-equal arrays.
+  - Tied grades (`Student`): `[("Ana", 92), ("Ben", 88), ("Cara", 92), ("Dan", 88)]` -> `[Ben(88), Dan(88), Ana(92), Cara(92)]`.
 
 ### Complexity Predictions
 
 | Algorithm | Best Case Time | Avg Case Time | Worst Case Time | Auxiliary Space | 
 | --- | --- | --- | --- | --- |
-| Bubble Sort (optimized) | O(n) | O(n^2) | O(n^2) | O(1) |
+| Bubble Sort (Early-exit) | O(n) | O(n^2) | O(n^2) | O(1) |
 | Selection Sort | O(n^2) | O(n^2) | O(n^2)| O(1) |
 | Insertion Sort | O(n) | O(n^2) | O(n^2) | O(1) |
+| insertionSortByGrade / ByName | O(n) | O(n^2) | O(n^2) | O(1) |
 
-## Test-First Checkpoint
+## 2. Test-First Checkpoint
 - Student assertion added/used before build: 
 
 ### Exact Failure Log
@@ -83,3 +100,13 @@ javac -d out src\*.java test\*.java
 if errorlevel 1 exit /b 1
 java -ea -cp out LabTestRunner
 ```
+
+## 3. Build Checkpoint
+### Build Diff Review (`src/BasicSorts.java`)
+- Scope check: Only `starter-kit/labs/04-basic-sorting/src/BasicSorts.java` was modified; no library sort methods (`Arrays.sort` / `Collections.sort`) were used, and all algorithms run in-place with `O(1)` auxiliary space.
+- Signature alignment: Starter stub `sortByName` was renamed to `insertionSortByName` to match the recorded Plan and test runner contract.
+- Counter & invariant verification:
+  - `bubbleSort`: Early-exit flag stops when a pass performs `0` swaps; counts `1` comparison per adjacent pair and `2` writes per swap (`4` comparisons, `0` writes on `[1, 2, 3, 4, 5]`; `3` comparisons, `6` writes on `[3, 2, 1]`).
+  - `selectionSort`: Skips self-swap when `minIndex == i` (`10` comparisons, `0` writes on `[1, 2, 3, 4, 5]`; `3` comparisons, `2` writes on `[3, 2, 1]`).
+  - `insertionSort` & `Student` insertion sorts: Strict `>` comparisons preserve relative order on ties (`[Ben(88), Dan(88), Ana(92), Cara(92)]`); shifts increment `writes` by `1`, and final placement increments `writes` by `1` only when `j + 1 != i` (`4` comparisons, `0` writes on `[1, 2, 3, 4, 5]`; `3` comparisons, `5` writes on `[3, 2, 1]`).
+  - Validation: `null` arrays and `null` `Student` entries/names throw `IllegalArgumentException` before mutating state or incrementing counters.
