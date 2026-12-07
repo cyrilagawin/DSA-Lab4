@@ -1,5 +1,6 @@
 public class LabTestRunner {
 
+    // Test that insertion sort preserves the order of students with equal grades
     private static void testInsertionSortPreservesEqualGradeOrder() {
         BasicSorts.Student[] students = {
             new BasicSorts.Student("Ana", 92),
@@ -20,6 +21,7 @@ public class LabTestRunner {
             : "Expected Cara (92) fourth to preserve tie order after Ana";
     }
 
+    // Test that sorting empty and single-element arrays does not throw exceptions and behaves correctly
     private static void testEmptyAndSingleIntArrays() {
         int[] empty = {};
         BasicSorts.bubbleSort(empty);
@@ -40,6 +42,7 @@ public class LabTestRunner {
             : "Single-element insertionSort should do 0 comparisons and 0 writes";
     }
 
+    // Test that sorting arrays with duplicates and reverse order works correctly
     private static void testSortedReverseAndDuplicatesIntArrays() {
         int[] sortedBubble = {1, 2, 3, 4, 5};
         BasicSorts.bubbleSort(sortedBubble);
@@ -61,6 +64,7 @@ public class LabTestRunner {
             : "Selection sort should handle negative, zero, and duplicate values";
     }
 
+    // Test that sorting students by name works correctly, including handling duplicates
     private static void testStudentSortByName() {
         BasicSorts.Student[] byName = {
             new BasicSorts.Student("Zoe", 85),
@@ -81,6 +85,7 @@ public class LabTestRunner {
             : "Expected Zoe (85) fourth";
     }
 
+    // Test that passing null inputs to sorting methods throws IllegalArgumentException
     private static void testInvalidNullInputsThrow() {
         boolean threwNullArray = false;
         try {
@@ -99,6 +104,7 @@ public class LabTestRunner {
         assert threwNullStudent : "Expected IllegalArgumentException for null Student element";
     }
 
+    // Helper method to run a test case and update counts of passed/failed tests
     private static void runCase(String name, Runnable testCase, int[] counts) {
         try {
             testCase.run();
