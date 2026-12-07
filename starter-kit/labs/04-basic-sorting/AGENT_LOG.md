@@ -110,3 +110,32 @@ java -ea -cp out LabTestRunner
   - `selectionSort`: Skips self-swap when `minIndex == i` (`10` comparisons, `0` writes on `[1, 2, 3, 4, 5]`; `3` comparisons, `2` writes on `[3, 2, 1]`).
   - `insertionSort` & `Student` insertion sorts: Strict `>` comparisons preserve relative order on ties (`[Ben(88), Dan(88), Ana(92), Cara(92)]`); shifts increment `writes` by `1`, and final placement increments `writes` by `1` only when `j + 1 != i` (`4` comparisons, `0` writes on `[1, 2, 3, 4, 5]`; `3` comparisons, `5` writes on `[3, 2, 1]`).
   - Validation: `null` arrays and `null` `Student` entries/names throw `IllegalArgumentException` before mutating state or incrementing counters.
+
+### Verification:
+- Batch file run: 
+```
+@echo off
+cd /d "%~dp0"
+if not exist "out" mkdir "out"
+javac -d out src\*.java test\*.java
+if errorlevel 1 exit /b 1
+java -ea -cp out LabTestRunner
+```
+=== Results ===
+Passed: 5
+Failed: 0
+
+## 4. Audit Checkpoint
+
+### Recommendations & Decisions
+| Source | Finding / Recommendation | Decision | Student Reason |
+| :--- | :--- | :--- | :--- |
+
+| `@test-reviewer` | Add exact counter assertions for sorted, reverse-sorted, tie fixtures, and non-zero-to-no-op counter resets | Accepted | Proves `comparisons` and `writes` counters and per-call resets work rather than only checking final sorted order. |
+| `@test-reviewer` | Verify `0/0` counters and non-mutation on null/invalid inputs (including `{validStudent, null}`) | Accepted | Directly verifies that validation happens before mutation and leaves counters untouched on invalid input. |
+| `@test-reviewer` | Split bundled test checks and catch runtime exceptions in `runCase` | Accepted | Prevents an early failure or unexpected exception from hiding later test results. |
+| `@complexity-auditor` | Account for `String.compareTo` cost ($O(L)$ per comparison) in `insertionSortByName` and document formulas/assumptions | Accepted | Makes complexity claims precise and distinguishes comparison counts from character-length cost. |
+| `@test-reviewer` | Remove minor/redundant assertions or add extra multi-tie permutations beyond core matrix | Rejected (selective) | Focused tests covering the required acceptance matrix and exact counter rules are sufficient without bloating test code. |
+
+### Evaluated Agent Limitation / Error
+- **Limitation:** Both `@test-reviewer` and `@complexity-auditor` skipped running the test suite because `run-tests.bat` rewrites tracked `out/*.class` files, so their reviews relied on static inspection rather than live test execution—and neither pointed out that keeping `out/` tracked in git needs to be cleaned up before final submission.
