@@ -29,7 +29,7 @@
 - [✓] `test/` contains meaningful normal, boundary, and invalid-operation tests (`LabTestRunner.java`)
 - [✓] All tests compile and pass with assertions enabled (`-ea`)
 - [✓] `AGENT_LOG.md` records the student plan before Build edits, session steps, and audit results
-- [✓] Accepted and rejected agent suggestions include student reasons, plus at least one evaluated agent limitation or error[cite: 20, 21].
+- [✓] Accepted and rejected agent suggestions include student reasons, plus at least one evaluated agent limitation or error
 - [✓] Complexity predictions are compared with measured evidence across required cases/sizes
-- [✓] No generated files, `out/` directory, credentials, personal data, or public session links are included in the submission[cite: 20, 21].
-- [✓] I can explain and modify every submitted line during the live check[cite: 18, 21].
+- [✓] No generated files, `out/` directory, credentials, personal data, or public session links are included in the submission
+- [✓] I can explain and modify every submitted line during the live check

@@ -55,3 +55,12 @@ Passed: 5
 Failed: 0
 ```
 
+## Submission Checklist
+- [✓] `src/` contains the completed implementation (`BasicSorts.java`) with no `TODO` exceptions remaining.
+- [✓] `test/` contains meaningful normal, boundary, and invalid-operation tests (`LabTestRunner.java`)
+- [✓] All tests compile and pass with assertions enabled (`-ea`)
+- [✓] `AGENT_LOG.md` records the student plan before Build edits, session steps, and audit results
+- [✓] Accepted and rejected agent suggestions include student reasons, plus at least one evaluated agent limitation or error
+- [✓] Complexity predictions are compared with measured evidence across required cases/sizes
+- [✓] No generated files, `out/` directory, credentials, personal data, or public session links are included in the submission
+- [✓] I can explain and modify every submitted line during the live check
